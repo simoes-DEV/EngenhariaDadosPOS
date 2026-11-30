@@ -1,2 +1,3 @@
-lista = {0,1,2,3,4,5,6,7,8,9}
+lista = ["nome" : "João", "idade": 30, "cidade": "São Paulo"]
 
+print(lista["nome"])  # Acessando o valor associado à chave "nome"
