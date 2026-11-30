@@ -1,5 +1,4 @@
-def soma ():
-    a = 2 + 3
-    return a;
+def f(a,b,c):
+v = a * b * c
 
-print (soma())
+print (f(1,2,3))
