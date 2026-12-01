@@ -10,57 +10,53 @@ else:
 
 
 # =====================================================================
-# 2. EXEMPLO AVANÇADO: TUPLAS COM BANCO DE DADOS (Estilo Schema HR Oracle)
+# 2. EXEMPLO PRÁTICO: TUPLAS NO BANCO DE PRODUTOS E VENDAS
 # =====================================================================
-# Na prática, usamos tuplas com Banco de Dados em 3 situações:
-# A) O banco devolve cada linha de um SELECT como uma TUPLA: (id, nome, cargo, salario)
-# B) Usamos tuplas para definir listas fixas (imutáveis), igual ao operador IN (...) do SQL
-# C) Passamos filtros para o SQL usando uma tupla de parâmetros
+# Na prática, usamos tuplas com o banco de Produtos e Vendas para:
+# A) Receber cada linha do SELECT: (id_produto, nome, categoria, preco)
+# B) Definir regras fixas que não podem mudar no meio do sistema (ex: categorias com desconto ou formas de pagamento aceitas)
 
 import sqlite3
 
-print("\n--- Exemplo Prático: Consulta ao Banco de Dados ---")
+print("\n--- Exemplo Prático: Tuplas no Banco de Produtos e Vendas ---")
 
-# 1. Criamos um banco em memória simulando a tabela EMPLOYEES do Oracle (Schema HR)
+# 1. Criamos o banco fictício com as tabelas PRODUTOS e VENDAS
 conexao = sqlite3.connect(":memory:")
 cursor = conexao.cursor()
+
 cursor.execute("""
-    CREATE TABLE employees (
-        employee_id INT,
-        first_name VARCHAR(50),
-        job_id VARCHAR(20),
-        salary NUMBER(10, 2)
+    CREATE TABLE produtos (
+        id_produto INT,
+        nome VARCHAR(50),
+        categoria VARCHAR(30),
+        preco DECIMAL(10, 2)
     )
 """)
 
-# 2. Inserindo registros: repare que cada linha do banco é uma TUPLA!
-funcionarios = [
-    (100, "Steven", "AD_PRES", 24000.00),
-    (103, "Alexander", "IT_PROG", 9000.00),
-    (104, "Bruce", "IT_PROG", 6000.00),
-    (108, "Nancy", "FI_MGR", 12008.00),
+# 2. Cada produto que vai para o banco é uma TUPLA: (id, nome, categoria, preco)
+produtos_cadastrados = [
+    (1, "Notebook Gamer", "Eletrônicos", 4500.00),
+    (2, "Mouse Sem Fio", "Acessórios", 120.00),
+    (3, "Cadeira Ergonômica", "Móveis", 950.00),
+    (4, "Monitor 27 Pol", "Eletrônicos", 1300.00),
 ]
-cursor.executemany("INSERT INTO employees VALUES (?, ?, ?, ?)", funcionarios)
+cursor.executemany("INSERT INTO produtos VALUES (?, ?, ?, ?)", produtos_cadastrados)
 conexao.commit()
 
-# 3. Tupla de cargos com acesso ao servidor de produção (imutável por segurança, ninguém altera por engano)
-# É a mesma lógica do SQL: WHERE job_id IN ('IT_PROG', 'AD_PRES', 'DBA')
-CARGOS_COM_ACESSO_PRODUCAO = ("IT_PROG", "AD_PRES", "DBA")
+# 3. Tupla fixa com as categorias que entram na promoção do dia (imutável por segurança)
+CATEGORIAS_EM_PROMOCAO = ("Eletrônicos", "Acessórios")
 
-# 4. Fazendo um SELECT no banco:
-cursor.execute("SELECT employee_id, first_name, job_id, salary FROM employees")
-linhas_do_banco = cursor.fetchall()
+# 4. Consultando os produtos no banco
+cursor.execute("SELECT id_produto, nome, categoria, preco FROM produtos")
+for linha_tupla in cursor.fetchall():
+    # O banco devolve uma tupla: ex (1, 'Notebook Gamer', 'Eletrônicos', 4500.0)
+    id_prod, nome, categoria, preco = linha_tupla
 
-for linha in linhas_do_banco:
-    # Cada 'linha' que vem do banco É UMA TUPLA! Ex: (103, 'Alexander', 'IT_PROG', 9000.0)
-    # Podemos "desempacotar" a tupla em variáveis separadas:
-    id_func, nome, cargo, salario = linha
-
-    # E aqui usamos exatamente o mesmo "if ... in tupla:" da sua aula!
-    if cargo in CARGOS_COM_ACESSO_PRODUCAO:
-        print(f"[LIBERADO] {nome} (Cargo: {cargo}) está na tupla de acesso ao banco! Linha bruta: {linha}")
+    # Mesmo "if ... in tupla:" da aula!
+    if categoria in CATEGORIAS_EM_PROMOCAO:
+        print(f"[PROMOÇÃO] {nome} ({categoria}) - R$ {preco:.2f} | Tupla do banco: {linha_tupla}")
     else:
-        print(f"[BLOQUEADO] {nome} (Cargo: {cargo}) NÃO está na tupla de acesso.")
+        print(f"[PREÇO NORMAL] {nome} ({categoria}) - R$ {preco:.2f}")
 
 conexao.close()
 
